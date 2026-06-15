@@ -87,6 +87,67 @@ import java.util.stream.Collectors;
  * SE = Column odd  = col + 1, row + 1              = F -> E
  * SE = Column even = col + 1, row stays the same   = E -> D
  *  
+ * 
+ * ------------------------------------------------------------------------------
+ * Directions = ne,ne,ne
+ * 
+ * Nr     0         parity 0 even   R   0   C   0
+ * 
+ * Nr     1   ne    Parity 0 even   R   0  C   0 -->  R  -1  C   1
+ * Nr     2   ne    Parity 1 odd    R  -1  C   1 -->  R  -1  C   2
+ * Nr     3   ne    Parity 0 even   R  -1  C   2 -->  R  -2  C   3
+ * 
+ * 
+ * row = 2
+ * col = 3
+ *       5
+ * 
+ * ------------------------------------------------------------------------------
+ * Directions = ne,ne,sw,sw
+ * 
+ * Nr     0         parity 0 even   R   0   C   0
+ * 
+ * Nr     1   ne    Parity 0 even   R   0  C   0 -->  R  -1  C   1
+ * Nr     2   ne    Parity 1 odd    R  -1  C   1 -->  R  -1  C   2
+ * Nr     3   sw    Parity 0 even   R  -1  C   2 -->  R  -1  C   1
+ * Nr     4   sw    Parity 1 odd    R  -1  C   1 -->  R   0  C   0
+ * 
+ * 
+ * row = 0
+ * col = 0
+ *       0
+ * 
+ * ------------------------------------------------------------------------------
+ * Directions = ne,ne,s,s
+ * 
+ * Nr     0         parity 0 even   R   0   C   0
+ * 
+ * Nr     1   ne    Parity 0 even   R   0  C   0 -->  R  -1  C   1
+ * Nr     2   ne    Parity 1 odd    R  -1  C   1 -->  R  -1  C   2
+ * Nr     3   s     Parity 0 even   R  -1  C   2 -->  R   0  C   2
+ * Nr     4   s     Parity 0 even   R   0  C   2 -->  R   1  C   2
+ * 
+ * 
+ * row = 1
+ * col = 2
+ *       3
+ * 
+ * ------------------------------------------------------------------------------
+ * Directions = se,sw,se,sw,sw
+ * 
+ * Nr     0         parity 0 even   R   0   C   0
+ * 
+ * Nr     1   se    Parity 0 even   R   0  C   0 -->  R   0  C   1
+ * Nr     2   sw    Parity 1 odd    R   0  C   1 -->  R   1  C   0
+ * Nr     3   se    Parity 0 even   R   1  C   0 -->  R   1  C   1
+ * Nr     4   sw    Parity 1 odd    R   1  C   1 -->  R   2  C   0
+ * Nr     5   sw    Parity 0 even   R   2  C   0 -->  R   2  C  -1
+ * 
+ * 
+ * row = 2
+ * col = 1
+ *       3
+ *       
  * </pre> 
  * 
  */
@@ -99,26 +160,42 @@ public class Day11_HexEd
 
   public static void main( String[] args )
   {
-    testHexagon( "ne,ne,ne",        3 );
-    testHexagon( "ne,ne,sw,sw",     0 );
-    testHexagon( "ne,ne,s,s",       2 );
-    testHexagon( "se,sw,se,sw,sw",  3 );
+    testHexagon( "ne,ne,ne", 3 );
+    testHexagon( "ne,ne,sw,sw", 0 );
+    testHexagon( "ne,ne,s,s", 2 );
+    testHexagon( "se,sw,se,sw,sw", 3 );
 
     System.exit( 0 );
   }
 
   private static void testHexagon( String pString, int pExpectedSteps )
   {
+    wl( "" );
+    wl( "------------------------------------------------------------------------------" );
+    wl( "Directions = " + pString );
+
     List< String > list_directions = Arrays.stream( pString.split( "," ) ).map( String::trim ).collect( Collectors.toList() );
 
     long step_counter = 0;
 
-    long grid_row     = 0;
-    long grid_col     = 0;
+    long start_row    = 0;
+    long start_col    = 0;
+
+    long grid_row     = start_row;
+    long grid_col     = start_col;
+
+    int parityd = (int) ( grid_col & 1 );
+
+    wl( "" );
+    wl( String.format( "Nr %5d   %-3s   parity %1d %-4s   R %3d   C %3d", step_counter, "", parityd, ( parityd == COLUMN_IS_EVEN ? "even" : "odd" ), grid_row, grid_col ) );
+    wl( "" );
 
     for ( String input_str : list_directions )
     {
       step_counter++;
+
+      long old_row = grid_row;
+      long old_col = grid_col;
 
       /*
        * Calculate the parity.
@@ -129,6 +206,8 @@ public class Day11_HexEd
        * 
        */
       int parity = (int) ( grid_col & 1 );
+
+      //int parity = ( grid_col % 2 == 0 ) ? COLUMN_IS_EVEN : COLUMN_IS_ODD;
 
       switch ( input_str )
       {
@@ -206,8 +285,14 @@ public class Day11_HexEd
           break;
       }
 
-      wl( String.format( "Nr %5d   %-3s   parity %1d %-4s   R %5d   C %5d", step_counter, input_str, parity, ( parity == COLUMN_IS_EVEN ? "even" : "odd" ), grid_row, grid_col ) );
+      wl( String.format( "Nr %5d   %-3s   Parity %1d %-4s   R %3d  C %3d -->  R %3d  C %3d", step_counter, input_str, parity, ( parity == COLUMN_IS_EVEN ? "even" : "odd" ), old_row, old_col, grid_row, grid_col ) );
     }
+
+    wl( "" );
+    wl( "" );
+    wl( "row = " + ( Math.abs( start_row - grid_row ) ) );
+    wl( "col = " + ( Math.abs( start_col - grid_col ) ) );
+    wl( "      " + ( Math.abs( start_row - grid_row ) + Math.abs( start_col - grid_col ) ) );
   }
 
   private static String getListProd()
@@ -233,3 +318,4 @@ public class Day11_HexEd
     System.out.println( pString );
   }
 }
+
