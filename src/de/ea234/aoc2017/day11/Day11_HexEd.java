@@ -52,17 +52,18 @@ import java.util.stream.Collectors;
  *
  * -----------------------------------------------------------
  *   
+ *   
  *   \ n  /
- * nw +--+ ne
- *   /    \
- * -+      +-
- *   \    /
- * sw +--+ se
- *   / s  \  
- *                 _____         _____         ____
- *                /     \       /     \       /     \
+ * nw +--+ ne                           _____
+ *   /    \                            /     \
+ * -+      +-                    _____/  2,-1 \
+ *   \    /                     /     \   I   /
+ * sw +--+ se             _____/  1,-1 \_____/
+ *   / s  \              /     \       /     \
+ *                 _____/  0,0  \_____/  2,0  \_____
+ *                /     \       /     \   H   /     \
  *          _____/ -1,0  \_____/  1,0  \_____/  3,0  \
- *         /     \   C   /     \   F   /     \       /
+ *         /     \   C   /     \   F   /     \   G   /
  *   _____/ -2,1  \_____/  0,1  \_____/  2,1  \_____/
  *  /     \   B   /     \       /     \   E   /     \
  * / -3,1  \_____/ -1,1  \_____/  1,1  \_____/  3,1  \
@@ -86,6 +87,23 @@ import java.util.stream.Collectors;
  *  
  * SE = Column odd  = col + 1, row + 1              = F -> E
  * SE = Column even = col + 1, row stays the same   = E -> D
+ *  
+ * 
+ * Distance:
+ * A -> D = R1C-3 -> R1C3  = 6
+ * A -> I = R1C-3 -> R-1C2 = 6
+ * 
+ * 
+ * Columns the same, distance difference between the rows
+ * 
+ * if ( col_a == col_b )  distance = ABS( row_a - row_b )
+ * 
+ * 
+ * Rows the same, distance difference between the columns
+ * 
+ * if ( row_a == row_b )  distance = ABS( col_a - col_b )
+ * 
+ * 
  *  
  * 
  * ------------------------------------------------------------------------------
