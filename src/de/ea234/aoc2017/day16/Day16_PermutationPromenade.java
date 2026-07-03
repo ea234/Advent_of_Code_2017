@@ -15,19 +15,42 @@ import java.util.stream.Collectors;
  * 
  * https://www.reddit.com/r/adventofcode/comments/7k572l/2017_day_16_solutions/
  * 
+ * 
+ * 
+ * Result Part        namdgkbhifpceloj
+ * 
+ * Count instructions 10000
+ * 
+ * debug_th = 160000
+ * Step total          160000   repeat_count   159999  Proz 0,01600    dfkcealhoinbmjpg   Time 00:00:21:306   Time 00:00:21:306 
+ * Step total          320000   repeat_count   319999  Proz 0,03200    ofmkhnbjpaigcedl   Time 00:00:42:083   Time 00:00:20:763 
+ * Step total          480000   repeat_count   479999  Proz 0,04800    pfcmjigednalkhob   Time 00:01:06:821   Time 00:00:24:738 
+ * Step total          640000   repeat_count   639999  Proz 0,06400    dfkcealhoinbmjpg   Time 00:01:31:659   Time 00:00:24:838 
+ * Step total          800000   repeat_count   799999  Proz 0,08000    ofmkhnbjpaigcedl   Time 00:01:56:444   Time 00:00:24:785 
+ * Step total          960000   repeat_count   959999  Proz 0,09600    pfcmjigednalkhob   Time 00:02:20:692   Time 00:00:24:248 
+ * Step total         1120000   repeat_count  1119999  Proz 0,11200    dfkcealhoinbmjpg   Time 00:02:45:592   Time 00:00:24:900 
+ * Step total         1280000   repeat_count  1279999  Proz 0,12800    ofmkhnbjpaigcedl   Time 00:03:10:618   Time 00:00:25:026 
+ * Step total         1440000   repeat_count  1439999  Proz 0,14400    pfcmjigednalkhob   Time 00:03:35:628   Time 00:00:25:010 
  * </pre>
  */
 public class Day16_PermutationPromenade
 {
+  private static final int INSTRUCTION_SPIN         = 1;
+
+  private static final int INSTRUCTION_SWAP_PLACES  = 2;
+
+  private static final int INSTRUCTION_SWAP_PARTNER = 3;
+
   public static void main( String[] args )
   {
     String test_input = "s1,x3/4,pe/b";
 
-    calculatePart01( test_input, 1, true );
+    //calculatePart01( test_input, 1, true );
 
     calculatePart01( getListProd(), 1, false );
 
-    //calculatePart01( getListProd(), 1_000_000_000, false );
+    //calculatePart02( getListProd(), 1_000_000_000, false );
+    calculatePart01( getListProd(), 1_000_000_000, false );
 
     System.exit( 0 );
   }
@@ -36,144 +59,182 @@ public class Day16_PermutationPromenade
   {
     List< String > converted_string_list = Arrays.stream( pString.split( "," ) ).map( String::trim ).collect( Collectors.toList() );
 
+    long time_start = System.currentTimeMillis();
+
     calculate01( converted_string_list, pRepeat, pKnzDebug );
+
+    wl( " Time %s  " + getDebugLaufzeit( System.currentTimeMillis() - time_start ) );
   }
 
   private static void calculate01( List< String > pListInput, int pRepeat, boolean pKnzDebug )
   {
-    int result_part_01 = 0;
+    char[] pos_v_alt = { 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p' };
 
-    int result_part_02 = 0;
+    int[] ascii_position = new int[ pos_v_alt.length ];
+    int[] ascii_copy = new int[ pos_v_alt.length ];
+    int[] ascii_lookup = new int[ 113 ];
 
-    char[] pos_v = { 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p' };
+    for ( int i = 0; i < pos_v_alt.length; i++ )
+    {
+      ascii_position[ i ] = pos_v_alt[ i ];
+
+      ascii_lookup[ ascii_position[ i ] ] = i;
+    }
+
+    int instruction_count = pListInput.size();
+
+    int[] vec_instruction = new int[ instruction_count ];
+    int[] vec_parameter_1 = new int[ instruction_count ];
+    int[] vec_parameter_2 = new int[ instruction_count ];
 
     int repeat_x_times = ( pRepeat <= 0 ? 1 : pRepeat );
 
+    for ( int step_nr_cur = 0; step_nr_cur < instruction_count; step_nr_cur++ )
+    {
+      String input_str = pListInput.get( step_nr_cur );
+
+      if ( !input_str.isBlank() )
+      {
+        if ( input_str.charAt( 0 ) == 's' )
+        {
+          vec_instruction[ step_nr_cur ] = INSTRUCTION_SPIN;
+
+          int programm_count = Integer.parseInt( input_str.substring( 1 ).trim() );
+
+          vec_parameter_1[ step_nr_cur ] = programm_count;
+        }
+        else if ( input_str.charAt( 0 ) == 'x' )
+        {
+          vec_instruction[ step_nr_cur ] = INSTRUCTION_SWAP_PLACES;
+
+          vec_parameter_1[ step_nr_cur ] = Integer.parseInt( getString( input_str, "x", "/" ) );
+          vec_parameter_2[ step_nr_cur ] = Integer.parseInt( right( input_str, "/" ).trim() );
+        }
+        else if ( input_str.charAt( 0 ) == 'p' )
+        {
+          vec_instruction[ step_nr_cur ] = INSTRUCTION_SWAP_PARTNER;
+
+          vec_parameter_1[ step_nr_cur ] = (int) ( getString( input_str, "p", "/" ).charAt( 0 ) );
+          vec_parameter_2[ step_nr_cur ] = (int) ( right( input_str, "/" ).trim().charAt( 0 ) );
+        }
+        else
+        {
+          wl( "Unknown " + input_str );
+        }
+      }
+    }
+
+    long debug_total = 0;
+    int debug_cnt = 0;
+
+    int debug_th = repeat_x_times / ( repeat_x_times < 10_000 ? 233 : ( repeat_x_times < 100_000 ? 533 : ( repeat_x_times < 1_000_000 ? 733 : 1048 ) ) );
+
+    if ( debug_th < 5 )
+    {
+      debug_th = 5;
+    }
+    else if ( debug_th > 160000 )
+    {
+      debug_th = 160000;
+    }
+
+    wl( "debug_th = " + debug_th );
+
+    long time_start_debug = System.currentTimeMillis();
+
+    long time_start_total = System.currentTimeMillis();
+
     for ( int repeat_count = 0; repeat_count < repeat_x_times; repeat_count++ )
     {
-      for ( String input_str : pListInput )
+      debug_total++;
+
+      debug_cnt++;
+
+      if ( debug_cnt == debug_th )
       {
-        if ( !input_str.isBlank() )
+        double proz_repeat = ( 100.0 * ( (double) repeat_count ) ) / ( (double) repeat_x_times );
+
+        wl( String.format( "Step total %15d   repeat_count %8d  Proz %03.5f    %s   Time %s   Time %s ", debug_total, repeat_count, proz_repeat, getResultString( ascii_position ), getDebugLaufzeit( System.currentTimeMillis() - time_start_total ), getDebugLaufzeit( System.currentTimeMillis() - time_start_debug ) ) );
+
+        debug_cnt = 0;
+
+        time_start_debug = System.currentTimeMillis();
+      }
+
+      for ( int step_nr_cur = 0; step_nr_cur < instruction_count; step_nr_cur++ )
+      {
+        if ( vec_instruction[ step_nr_cur ] == INSTRUCTION_SPIN )
         {
-          if ( input_str.charAt( 0 ) == 's' )
+          int index_source = 16 - vec_parameter_1[ step_nr_cur ];
+
+          for ( int i = 0; i < pos_v_alt.length; i++ )
           {
-            int programm_count = Integer.parseInt( input_str.substring( 1 ).trim() );
-
-            int index_source = 16 - programm_count;
-
-            int index_target = 0;
-
-            char[] pos_v_kopie = pos_v.clone();
-
-            int index_insert = 0;
-
-            while ( index_insert < 16 )
-            {
-              pos_v[ index_insert ] = pos_v_kopie[ index_source ];
-
-              index_source++;
-
-              if ( index_source == pos_v.length )
-              {
-                index_source = 0;
-              }
-
-              index_insert++;
-            }
-
-            if ( pKnzDebug )
-            {
-              wl( "Spin " + programm_count + "   " + Arrays.toString( pos_v ) );
-            }
+            ascii_copy[ i ] = ascii_position[ i ];
           }
-          else if ( input_str.charAt( 0 ) == 'x' )
+
+          int index_insert = 0;
+
+          while ( index_insert < 16 )
           {
-            // Exchange, written xA/B, makes the programs at positions A and B swap places.
+            ascii_position[ index_insert ] = ascii_copy[ index_source ];
 
-            int programm_position_a = Integer.parseInt( getString( input_str, "x", "/" ) );
+            ascii_lookup[ ascii_position[ index_insert ] ] = index_insert;
 
-            int programm_position_b = Integer.parseInt( right( input_str, "/" ).trim() );
+            index_source++;
 
-            char x_temp = pos_v[ programm_position_a ];
-
-            pos_v[ programm_position_a ] = pos_v[ programm_position_b ];
-
-            pos_v[ programm_position_b ] = x_temp;
-
-            if ( pKnzDebug )
+            if ( index_source == ascii_position.length )
             {
-              wl( "Exchange " + programm_position_a + " - " + programm_position_b + "   " + Arrays.toString( pos_v ) );
+              index_source = 0;
             }
+
+            index_insert++;
           }
-          else if ( input_str.charAt( 0 ) == 'p' )
-          {
-            char programm_name_a = getString( input_str, "p", "/" ).charAt( 0 );
+        }
+        else if ( vec_instruction[ step_nr_cur ] == INSTRUCTION_SWAP_PLACES )
+        {
+          int x_temp = ascii_position[ vec_parameter_1[ step_nr_cur ] ];
 
-            char programm_name_b = right( input_str, "/" ).trim().charAt( 0 );
+          ascii_position[ vec_parameter_1[ step_nr_cur ] ] = ascii_position[ vec_parameter_2[ step_nr_cur ] ];
 
-            int programm_position_a = getProgrammNameIndex( pos_v, programm_name_a );
+          ascii_position[ vec_parameter_2[ step_nr_cur ] ] = x_temp;
 
-            if ( programm_position_a == -1 )
-            {
-              programm_position_a = getProgrammNameIndex( pos_v, programm_name_a );
-            }
+          ascii_lookup[ ascii_position[ vec_parameter_1[ step_nr_cur ] ] ] = vec_parameter_1[ step_nr_cur ];
+          ascii_lookup[ ascii_position[ vec_parameter_2[ step_nr_cur ] ] ] = vec_parameter_2[ step_nr_cur ];
+        }
+        else if ( vec_instruction[ step_nr_cur ] == INSTRUCTION_SWAP_PARTNER )
+        {
+          int programm_position_a = ascii_lookup[ vec_parameter_1[ step_nr_cur ] ];
 
-            int programm_position_b = getProgrammNameIndex( pos_v, programm_name_b );
+          int programm_position_b = ascii_lookup[ vec_parameter_2[ step_nr_cur ] ];
 
-            if ( programm_position_b == -1 )
-            {
-              programm_position_b = getProgrammNameIndex( pos_v, programm_name_b );
-            }
+          int x_temp = ascii_position[ programm_position_a ];
 
-            char x_temp = pos_v[ programm_position_a ];
+          ascii_position[ programm_position_a ] = ascii_position[ programm_position_b ];
 
-            pos_v[ programm_position_a ] = pos_v[ programm_position_b ];
+          ascii_position[ programm_position_b ] = x_temp;
 
-            pos_v[ programm_position_b ] = x_temp;
-
-            if ( pKnzDebug )
-            {
-              wl( "Partner " + programm_name_a + " - " + programm_name_b + "   " + Arrays.toString( pos_v ) );
-            }
-          }
-          else
-          {
-            wl( "Unknown " + input_str );
-          }
+          ascii_lookup[ ascii_position[ programm_position_a ] ] = programm_position_a;
+          ascii_lookup[ ascii_position[ programm_position_b ] ] = programm_position_b;
         }
       }
     }
 
     wl( "" );
-    wl( "Result Part 1 " + getResultString( pos_v ) );
-    wl( "Result Part 2 " + result_part_02 );
+    wl( "Result Part        " + getResultString( ascii_position ) );
     wl( "" );
-    wl( "" );
+    wl( "Count instructions " + instruction_count );
   }
 
-  private static int getProgrammNameIndex( char[] pos_v, char pValue )
+  private static String getResultString( int[] pos_v )
   {
-    for ( int index = 0; index < pos_v.length; index++ )
+    StringBuilder result_string = new StringBuilder();
+
+    for ( int cur_char : pos_v )
     {
-      if ( pos_v[ index ] == pValue )
-      {
-        return index;
-      }
+      result_string.append( (char) cur_char );
     }
 
-    return -1;
-  }
-
-  private static String getResultString( char[] pos_v )
-  {
-    String result_string = "";
-
-    for ( char cur_char : pos_v )
-    {
-      result_string += cur_char;
-    }
-
-    return result_string;
+    return result_string.toString();
   }
 
   private static String getListProd()
@@ -338,4 +399,32 @@ public class Day16_PermutationPromenade
      */
     return pString.substring( pos_trennzeichen + pTrennzeichen.length(), pString.length() );
   }
+
+  private static String getDebugLaufzeit( long pAnzahlMillisekunden )
+  {
+    long zeit_differenz_betrag = pAnzahlMillisekunden;
+
+    long m_laufzeit_stunden = 0;
+    long m_laufzeit_minuten = 0;
+    long m_laufzeit_sekunden = 0;
+    long m_laufzeit_milli_s = 0;
+
+    if ( zeit_differenz_betrag > 0 )
+    {
+      m_laufzeit_milli_s = (long) ( zeit_differenz_betrag % 1000 );
+
+      zeit_differenz_betrag /= 1000;
+
+      m_laufzeit_sekunden = (long) ( zeit_differenz_betrag % 60 );
+
+      zeit_differenz_betrag /= 60;
+
+      m_laufzeit_minuten = (long) ( zeit_differenz_betrag % 60 );
+
+      m_laufzeit_stunden = (long) zeit_differenz_betrag / 60;
+    }
+
+    return ( m_laufzeit_stunden < 10 ? "0" : "" ) + m_laufzeit_stunden + ":" + ( m_laufzeit_minuten < 10 ? "0" : "" ) + m_laufzeit_minuten + ":" + ( m_laufzeit_sekunden < 10 ? "0" : "" ) + m_laufzeit_sekunden + ":" + ( m_laufzeit_milli_s < 10 ? "00" : ( m_laufzeit_milli_s < 100 ? "0" : "" ) ) + m_laufzeit_milli_s;
+  }
+
 }
