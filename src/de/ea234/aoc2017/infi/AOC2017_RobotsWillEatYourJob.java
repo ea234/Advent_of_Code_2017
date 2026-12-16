@@ -14,6 +14,8 @@ import java.util.stream.Collectors;
  * ---- Robots will eat your job ----
  * https://aoc.infi.nl/2017
  * 
+ * https://github.com/ea234/Advent_of_Code_2017/blob/main/src/de/ea234/aoc2017/infi/AOC2017_RobotsWillEatYourJob.java
+ * 
  * At Infi, we don't like repetitive work, so this year we're trying to automate some
  * time-consuming tasks. That's why we've built delivery robots to distribute the Christmas
  * presents, allowing us to focus entirely on committing code and attending Christmas parties.
@@ -67,87 +69,88 @@ import java.util.stream.Collectors;
  * hidden message?
  * 
  * 
- * - Only take the not visited locations
- * - Try to seperate the resulting map to a pattern
- *      - combine upper half with the lower half
- *      - Try fixed letter heights
+ * The collision points are the location for building the message map. 
  *
  * -------------------------------------------------------------------------------------
+ * 
  * Move Nr      1 - Instruction 1,0        - Robot 1  1,0          - Robot 2  1,0        
  * Move Nr      2 - Instruction 0,-1       - Robot 1  1,0          - Robot 2  1,0        
- * Move Nr      2 - Collision at 1,0
+ * Move Nr      2 - #### Collision at 1,0      ####
  * Move Nr      3 - Instruction 0,1        - Robot 1  1,1          - Robot 2  1,1        
  * Move Nr      4 - Instruction -1,0       - Robot 1  1,1          - Robot 2  1,1        
  * Move Nr      5 - Instruction -1,0       - Robot 1  0,1          - Robot 2  0,1        
  * Move Nr      6 - Instruction 0,1        - Robot 1  0,1          - Robot 2  0,1        
- * Move Nr      6 - Collision at 0,1
+ * Move Nr      6 - #### Collision at 0,1      ####
  * Move Nr      7 - Instruction 0,-1       - Robot 1  0,0          - Robot 2  0,0        
  * Move Nr      8 - Instruction 1,0        - Robot 1  0,0          - Robot 2  0,0        
  * 
- * Move Count 7
+ * Grid Height 1
+ * Grid Width  1
  * 
  * Result Part 1: 2
  * 
- * *   *   .
- * Move Nr     22 - Collision at 7,19
- * Move Nr     32 - Collision at 42,27
- * Move Nr     44 - Collision at 0,9
- * ...
- * Move Nr  10286 - Collision at 44,28
- * Move Nr  10312 - Collision at 0,22
- * Move Nr  10338 - Collision at 13,27
- * Move Nr  10348 - Collision at 21,22
+ * .
  * 
- * Move Count 10347
+ * Move Nr     22 - #### Collision at 7,19     ####
+ * Move Nr     32 - #### Collision at 42,27    ####
+ * Move Nr     44 - #### Collision at 0,9      ####
+ * ...
+ * Move Nr  10312 - #### Collision at 0,22     ####
+ * Move Nr  10338 - #### Collision at 13,27    ####
+ * Move Nr  10348 - #### Collision at 21,22    ####
+ * 
+ * Grid Height 46
+ * Grid Width  28
  * 
  * Result Part 1: 540
  * 
- * *****.**********************   ****************************   .....#......................
- * ****************************   ****************************   ............................
- * **.*************************   ****.***********************   ..#.#.......................
- * ****************************   ***.*********************.**   ...#.....................#..
- * ***.************************   ****************************   ...#........................
- * ****************************   ********************.*******   ....................#.......
- * ******************.*********   ****************************   ..................#.........
- * ****************************   ****************************   ............................
- * ****************************   ****************************   ............................
- * ****************************   ****************************   ............................
- * *******.********************   ****************************   .......#....................
- * ****************************   ****************************   ............................
- * ****************************   ***********.*.**.***********   ...........#.#..#...........
- * ****************************   ****************************   ............................
- * *****************.**********   *************.**************   .............#...#..........
- * ******************.*********   ***********************.****   ..................#....#....
- * ****************************   ****************************   ............................
- * ****************************   ****************************   ............................
- * *******************.*******.   ****************************   ...................#.......#
- * ****************************   ****.*********.*************   ....#.........#.............
- * ****************************   ********************.*******   ....................#.......
- * ***********************.****   ****************************   .......................#....
- * ******.*********************   ****************************   ......#.....................
- * ****************************   *.*************************.   .#.........................#
- * **************************.*   ****************************   ..........................#.
- * ****************************   *************************.**   .........................#..
- * ****************************   *************.**************   .............#..............
- * **********.*****.*****.*****   ****************************   ..........#.....#.....#.....
- * ****************************   ****************************   ............................
- * ****************************   ****************************   ............................
- * ****************************   ****************************   ............................
- * **********************.****.   ****************************   ......................#....#
- * ******************.*********   *************.**************   .............#....#.........
- * ******.*****.*****.*********   *****.**********************   .....##.....#.....#.........
- * ****************.********.**   ****************************   ................#........#..
- * ***********.****************   ****************************   ...........#................
- * ****.***************.*******   ******.******************.**   ....#.#.............#....#..
- * ************.***************   ****.***********************   ....#.......#...............
- * ************************.***   *******************.********   ...................#....#...
- * *************.**************   ****************.***********   .............#..#...........
- * ****************************   ****************************   ............................
- * ***.************************   ****************************   ...#........................
- * ****************************   ***************.***.********   ...............#...#........
- * ****************************   ****************************   ............................
- * ****************************   ****************************   ............................
- * ****************************   ****************************   ............................
+ * ........###############.###.
+ * ........###############.#.#.
+ * .......###############..#.#.
+ * .......###############..#.#.
+ * ........................#..#
+ * ............................
+ * ........................#...
+ * ..........#############.#...
+ * .........##############.#.#.
+ * ........##############..###.
+ * ........##############..#..#
+ * ........####................
+ * .......####................#
+ * .......####...............##
+ * .......####..............#.#
+ * .......####.............####
+ * .......####................#
+ * .......####.................
+ * .......####..............#..
+ * .......####.............#.#.
+ * ........####............#.#.
+ * ........###############.#.#.
+ * ........###############.####
+ * .........#############......
+ * ..........############.....#
+ * ..........................##
+ * .........................#.#
+ * ........................####
+ * .....##################....#
+ * ..#####################.....
+ * .#####################..###.
+ * .#####################..#.#.
+ * .#####..####............#.#.
+ * .####...###.............#.#.
+ * .###....###.............#..#
+ * ####....###.................
+ * ####....###................#
+ * ####....###...............##
+ * ####....###..............#.#
+ * ###.....###.............####
+ * ........###................#
+ * ........###.................
+ * .###....####.............###
+ * #####...###############.#...
+ * #####...###############.#.#.
+ * #####...##############..#...
+ * 
  * 
  * </pre>
  */
@@ -155,9 +158,9 @@ public class AOC2017_RobotsWillEatYourJob
 {
   private static Properties map_grid    = null;
 
-  private static int        grid_height = -1;
+  private static int        grid_height =   -1;
 
-  private static int        grid_width  = -1;
+  private static int        grid_width  =   -1;
 
   public static void main( String[] args )
   {
@@ -241,12 +244,17 @@ public class AOC2017_RobotsWillEatYourJob
          */
         if ( ro_arr[ 0 ].checkCollision( ro_arr[ 1 ] ) )
         {
-          wl( String.format( "Move Nr %6d - Collision at %s", cur_index, ro_arr[ robot_to_move ].getPosition() ) );
+          wl( String.format( "Move Nr %6d - #### Collision at %-8s ####", cur_index, ro_arr[ robot_to_move ].getPosition() ) );
 
           /*
            * If there was a collision, increase the collision counter.
            */
           result_part_1++;
+          
+          /*
+           * Mark the collision location in the map
+           */
+          setMapChar( ro_arr[ robot_to_move ].getRow(), ro_arr[ robot_to_move ].getCol(), '#' );
         }
 
         /*
@@ -262,7 +270,8 @@ public class AOC2017_RobotsWillEatYourJob
     }
 
     wl( "" );
-    wl( "Move Count " + ( move_instruction_list.size() - 2 ) );
+    wl( "Grid Height " + grid_height );
+    wl( "Grid Width  " + grid_width  );
     wl( "" );
     wl( "Result Part 1: " + result_part_1 );
     wl( "" );
@@ -270,7 +279,7 @@ public class AOC2017_RobotsWillEatYourJob
     /*
      * For part 2 get the debug maps for each robot and the combined debug map
      */
-    wl( combineStrings( combineStrings( getMapDebug( 1 ), getMapDebug( 2 ) ), getMapDebugBoth() ) );
+    wl( getMapDebug() );
   }
 
   private static class Robot
@@ -302,11 +311,6 @@ public class AOC2017_RobotsWillEatYourJob
 
       cur_row += delta_row;
       cur_col += delta_col;
-
-      /*
-       * Store the visited location in the map (Part 2)
-       */
-      setMapChar( robot_nr, cur_row, cur_col, '*' );
     }
 
     public boolean checkCollision( Robot pRobot )
@@ -335,37 +339,20 @@ public class AOC2017_RobotsWillEatYourJob
     }
   }
 
-  private static void setMapChar( int pRobot, int pRow, int pCol, char pChar )
+  private static void setMapChar( int pRow, int pCol, char pChar )
   {
     if ( pRow > grid_height ) grid_height = pRow;
     if ( pCol > grid_width  ) grid_width  = pCol;
 
-    map_grid.setProperty( "Robot" + pRobot + "R" + pRow + "C" + pCol, "" + pChar );
+    map_grid.setProperty( "R" + pRow + "C" + pCol, "" + pChar );
   }
 
-  private static char getMapChar( int pRobot, int pRow, int pCol )
+  private static char getMapChar( int pRow, int pCol )
   {
-    return map_grid.getProperty( "Robot" + pRobot + "R" + pRow + "C" + pCol, "." ).charAt( 0 );
+    return map_grid.getProperty( "R" + pRow + "C" + pCol, "." ).charAt( 0 );
   }
 
-  private static String getMapDebug( int pRobot )
-  {
-    StringBuilder debug_map = new StringBuilder();
-
-    for ( int cur_row = 0; cur_row < grid_height; cur_row++ )
-    {
-      for ( int cur_col = 0; cur_col < grid_width; cur_col++ )
-      {
-        debug_map.append( getMapChar( pRobot, cur_row, cur_col ) );
-      }
-
-      debug_map.append( "\n" );
-    }
-
-    return debug_map.toString();
-  }
-
-  private static String getMapDebugBoth()
+  private static String getMapDebug()
   {
     StringBuilder debug_map = new StringBuilder();
 
@@ -373,21 +360,7 @@ public class AOC2017_RobotsWillEatYourJob
     {
       for ( int cur_col = 0; cur_col < grid_width; cur_col++ )
       {
-        /*
-         * Only show non visited locations ... 
-         */
-        char robot_1_char = getMapChar( 1, cur_row, cur_col );
-        char robot_2_char = getMapChar( 2, cur_row, cur_col );
-
-        if ( ( robot_1_char == '.' ) || ( robot_2_char == '.' ) )
-        {
-          debug_map.append( "#" );
-        }
-        else
-        {
-          debug_map.append( "." );
-        }
-
+        debug_map.append( getMapChar( cur_row, cur_col ) );
       }
 
       debug_map.append( "\n" );
@@ -988,5 +961,5 @@ public class AOC2017_RobotsWillEatYourJob
  * Move Nr  10312 - Collision at 0,22
  * Move Nr  10338 - Collision at 13,27
  * Move Nr  10348 - Collision at 21,22
- * 
  */
+
